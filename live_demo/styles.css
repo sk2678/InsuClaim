@@ -1021,3 +1021,146 @@ h1 {
   .team-feed { max-height: 160px; overflow: auto; }
   .notebook { min-height: 600px; padding-right: 20px; }
 }
+
+/* ── Dashboard ───────────────────────────────────────────────── */
+
+.dashboard-layout {
+  flex: 1;
+  padding: 16px 28px 40px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.claims-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.claim-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.claim-name {
+  font-family: var(--hand);
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+
+.claim-name.unspecified {
+  color: var(--chrome-muted);
+  font-size: 22px;
+}
+
+.claim-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+
+.claim-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100px;
+}
+
+.claim-meta-item .meta-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--chrome-muted);
+}
+
+.claim-meta-item .meta-value {
+  font-size: 13px;
+  color: var(--chrome-body);
+  overflow-wrap: anywhere;
+}
+
+.claim-desc {
+  font-size: 13px;
+  color: var(--chrome-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.claim-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.claim-timestamp {
+  font-size: 11px;
+  color: var(--chrome-muted);
+}
+
+.claim-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.claims-empty {
+  font-style: italic;
+  color: var(--chrome-muted);
+  padding: 60px 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.claims-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 201, 138, 0.3);
+  background: rgba(242, 201, 138, 0.06);
+  color: var(--warning);
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 899px) {
+  .dashboard-layout { padding: 12px 16px 32px; }
+  .claim-name { font-size: 22px; }
+}
+
+/* ── Chatbar file-attach button ─────────────────────────────── */
+.attach-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--card-line);
+  background: rgba(255, 240, 220, 0.06);
+  color: var(--chrome-muted);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.attach-btn:hover {
+  background: rgba(255, 240, 220, 0.12);
+  color: var(--chrome-ink);
+  transform: translateY(-1px);
+}
+
+.attach-btn input[type="file"] {
+  display: none;
+}

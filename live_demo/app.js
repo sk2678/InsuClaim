@@ -22,6 +22,7 @@ const captureButton = $("#captureButton");
 const newIntakeButton = $("#newIntakeButton");
 const textForm = $("#textForm");
 const textInput = $("#textInput");
+const fileInput = $("#fileInput");
 const packetDialog = $("#packetDialog");
 const packetMarkdownEl = $("#packetMarkdown");
 
@@ -550,6 +551,48 @@ async function createSession(resume = false) {
   }
 }
 
+function imageFileToJpeg(file, maxWidth = 640, quality = 0.65) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxWidth / img.naturalWidth);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not load the selected image.")); };
+    img.src = url;
+  });
+}
+
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+  fileInput.value = "";
+  if (!file || !sessionId || processing) return;
+  processing = true;
+  setStatus("Saving attachment…", "warning");
+  render();
+  try {
+    const dataUrl = await imageFileToJpeg(file);
+    await requestWithState(`/api/sessions/${sessionId}/evidence`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_data_url: dataUrl, caption: file.name, document_types: [] }),
+    });
+    setStatus("Photo attached · not analyzed", "");
+  } catch (error) {
+    appendSystem(error.message);
+    setStatus("Attachment failed", "danger");
+  } finally {
+    processing = false;
+    render();
+  }
+});
+
 micButton.addEventListener("click", () => (isRecording ? stopRecording() : startRecording()));
 cameraButton.addEventListener("click", () => (cameraStream ? stopCamera() : startCamera()));
 captureButton.addEventListener("click", captureEvidence);
@@ -562,6 +605,7 @@ textForm.addEventListener("submit", (event) => {
   textInput.value = "";
   void sendClaimantTurn(value);
 });
+$("#dashboardButton").addEventListener("click", () => { location.href = "/dashboard"; });
 $("#openPacket").addEventListener("click", () => packetDialog.showModal());
 $("#closePacket").addEventListener("click", () => packetDialog.close());
 

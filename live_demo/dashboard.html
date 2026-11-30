@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claims Dashboard — Insurance Claim Live Agent Team</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Patrick+Hand&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=three-column-4" />
+  </head>
+  <body>
+    <div class="desk">
+      <header class="desk-bar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>Insurance Claim Live Agent Team</h1>
+            <p class="brand-sub">Claims dashboard</p>
+          </div>
+        </div>
+        <button class="ghost-button" type="button" onclick="location.href='/'">New intake</button>
+      </header>
+
+      <main class="dashboard-layout">
+        <div id="claimsList" class="claims-list" aria-live="polite" aria-label="Submitted claims"></div>
+      </main>
+    </div>
+
+    <dialog id="packetDialog" class="packet-dialog">
+      <div class="dialog-header">
+        <h2>Adjuster handoff packet</h2>
+        <button id="closePacket" type="button" aria-label="Close packet">Close</button>
+      </div>
+      <pre id="packetMarkdown"></pre>
+    </dialog>
+
+    <script src="./dashboard.js?v=1"></script>
+  </body>
+</html>

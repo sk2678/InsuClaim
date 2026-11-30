@@ -22,6 +22,7 @@
             <p id="modelLabel" class="brand-sub">Starting local Whisper and Groq</p>
           </div>
         </div>
+        <button id="dashboardButton" class="ghost-button" type="button">Claims dashboard</button>
         <button id="openPacket" class="ghost-button" type="button">Adjuster packet</button>
       </header>
 
@@ -108,6 +109,10 @@
             <div id="transcript" class="transcript" aria-live="polite" tabindex="0" role="region" aria-label="Conversation transcript"></div>
 
             <form id="textForm" class="text-entry">
+              <label id="attachLabel" class="attach-btn" aria-label="Attach a photo" title="Attach a photo">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                <input id="fileInput" type="file" accept="image/*" />
+              </label>
               <input
                 id="textInput"
                 type="text"
@@ -140,6 +145,6 @@
     </dialog>
 
     <canvas id="frameCanvas" hidden></canvas>
-    <script src="./app.js?v=whisper-groq-1"></script>
+    <script src="./app.js?v=attach-1"></script>
   </body>
 </html>

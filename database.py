@@ -634,6 +634,67 @@ async def save_claim(
         )
 
 
+async def list_claims() -> list[dict]:
+    from sqlalchemy import select as sa_select
+    factory = _configured_session_factory()
+    if factory is None:
+        return []
+    stmt = (
+        sa_select(
+            ClaimNarrativeRecord.session_id,
+            ClaimNarrativeRecord.created_at,
+            ClaimNarrativeRecord.updated_at,
+            ClaimNarrativeRecord.policyholder_name,
+            ClaimNarrativeRecord.policy_number,
+            ClaimNarrativeRecord.date_of_loss,
+            ClaimNarrativeRecord.loss_location,
+            ClaimNarrativeRecord.loss_description,
+            ClaimNarrativeRecord.estimated_loss_usd,
+            ClaimClassificationRecord.claim_type,
+            ClaimClassificationRecord.severity,
+            FraudSafetyGateRecord.final_routing_decision,
+            FieldValidationRecord.intake_status,
+            ClaimIntakePacketRecord.adjuster_handoff_summary,
+        )
+        .outerjoin(ClaimClassificationRecord, ClaimClassificationRecord.session_id == ClaimNarrativeRecord.session_id)
+        .outerjoin(FraudSafetyGateRecord, FraudSafetyGateRecord.session_id == ClaimNarrativeRecord.session_id)
+        .outerjoin(FieldValidationRecord, FieldValidationRecord.session_id == ClaimNarrativeRecord.session_id)
+        .outerjoin(ClaimIntakePacketRecord, ClaimIntakePacketRecord.session_id == ClaimNarrativeRecord.session_id)
+        .order_by(ClaimNarrativeRecord.created_at.desc())
+    )
+    async with factory() as db_session:
+        result = await db_session.execute(stmt)
+        rows = result.all()
+    return [
+        {
+            "session_id": row.session_id,
+            "created_at": row.created_at.isoformat() if row.created_at else None,
+            "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+            "policyholder_name": row.policyholder_name,
+            "policy_number": row.policy_number,
+            "date_of_loss": row.date_of_loss,
+            "loss_location": row.loss_location,
+            "loss_description": row.loss_description,
+            "estimated_loss_usd": row.estimated_loss_usd,
+            "claim_type": row.claim_type,
+            "severity": row.severity,
+            "final_routing_decision": row.final_routing_decision,
+            "intake_status": row.intake_status,
+            "adjuster_handoff_summary": row.adjuster_handoff_summary,
+        }
+        for row in rows
+    ]
+
+
+async def get_claim_packet(session_id: str) -> str | None:
+    factory = _configured_session_factory()
+    if factory is None:
+        return None
+    async with factory() as db_session:
+        record = await db_session.get(ClaimIntakePacketRecord, session_id)
+        return record.markdown if record else None
+
+
 async def delete_claim(session_id: str) -> None:
     factory = _configured_session_factory()
     if factory is None:

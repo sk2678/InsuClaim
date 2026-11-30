@@ -2,6 +2,15 @@
 
 from __future__ import annotations
 
+# faster-whisper 1.2.1 calls av.open(..., metadata_errors="ignore") but
+# PyAV 14+ removed that parameter. Strip it before PyAV sees it.
+import av as _av
+_real_av_open = _av.open
+def _patched_av_open(*args, **kwargs):
+    kwargs.pop("metadata_errors", None)
+    return _real_av_open(*args, **kwargs)
+_av.open = _patched_av_open
+
 import asyncio
 import base64
 from contextlib import asynccontextmanager
@@ -54,7 +63,7 @@ def _cors_origins() -> list[str]:
 _load_dotenv()
 
 from agent import MODEL, blank_claim, build_initial_workflow_state, run_claim_workflow  # noqa: E402
-from database import close_database, delete_claim, initialize_database, save_claim  # noqa: E402
+from database import close_database, delete_claim, get_claim_packet, initialize_database, list_claims, save_claim  # noqa: E402
 from groq_client import GroqAPIError, close_client, conversation_response  # noqa: E402
 from policies import (  # noqa: E402
     BLOCKING_FIELD_QUESTIONS,
@@ -712,7 +721,7 @@ def get_session(session_id: str, request: Request) -> dict[str, Any]:
 @app.delete("/api/sessions/{session_id}")
 async def delete_session(session_id: str, request: Request) -> dict[str, bool]:
     session = owned_session(session_id, request.cookies.get("intake_owner"))
-    await discard_session(session, delete_persisted=True)
+    await discard_session(session, delete_persisted=False)
     return {"deleted": True}
 
 
@@ -805,6 +814,32 @@ def download_packet(session_id: str, request: Request) -> Response:
         media_type="application/zip",
         headers={"Content-Disposition": 'attachment; filename="claim-packet.zip"'},
     )
+
+
+@app.get("/api/claims")
+async def get_all_claims() -> dict[str, Any]:
+    factory_available = bool(os.getenv("DATABASE_URL", "").strip()) and not os.getenv("FNOL_DISABLE_DATABASE", "").strip().lower() in {"1", "true", "yes"}
+    claims = await list_claims()
+    return {"claims": claims, "db_configured": factory_available}
+
+
+@app.get("/api/claims/{session_id}/packet")
+async def get_persisted_packet(session_id: str) -> dict[str, str]:
+    markdown = await get_claim_packet(session_id)
+    if markdown is None:
+        raise HTTPException(404, "Packet not found.")
+    return {"markdown": markdown}
+
+
+@app.get("/dashboard")
+@app.get("/dashboard.html")
+def dashboard() -> FileResponse:
+    return FileResponse(DEMO_DIR / "dashboard.html")
+
+
+@app.get("/dashboard.js")
+def dashboard_js() -> FileResponse:
+    return FileResponse(DEMO_DIR / "dashboard.js", media_type="text/javascript")
 
 
 @app.get("/")
