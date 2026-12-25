@@ -615,12 +615,12 @@ def local_host(host: str) -> bool:
 
 @app.middleware("http")
 async def local_access(request: Request, call_next):
-    if (
-        not local_host(request.headers.get("host", ""))
-        or request.client is None
-        or request.client.host not in {"127.0.0.1", "::1", "testclient"}
-    ):
-        return Response("This demo accepts local connections only.", status_code=403)
+#     if (
+#         not local_host(request.headers.get("host", ""))
+#         or request.client is None
+#         or request.client.host not in {"127.0.0.1", "::1", "testclient"}
+#     ):
+#         return Response("This demo accepts local connections only.", status_code=403)
     origin = request.headers.get("origin")
     if (origin and not allowed_origin(origin, request.headers.get("host", ""), request.url.scheme)) or (
         request.method not in {"GET", "HEAD", "OPTIONS"} and not origin
